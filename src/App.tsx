@@ -29,6 +29,7 @@ import {
   saveHistoryItem,
   type GeneratedAudioItem,
 } from "./utils/historyDb";
+import { synthesizeSpeech } from "./utils/ttsClient";
 
 function containsUrduScript(text: string): boolean {
   return /[\u0600-\u06FF\u0750-\u077F]/.test(text);
@@ -143,24 +144,15 @@ export default function App() {
     setErrorMsg(null);
 
     try {
-      const response = await fetch("/api/tts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          text: trimmed,
-          language,
-          voiceName: selectedPersona.voiceName,
-          personaStyle: selectedPersona.styleDirective,
-          emotion,
-          speed,
-          pitch,
-        }),
+      const data = await synthesizeSpeech({
+        text: trimmed,
+        language,
+        voiceName: selectedPersona.voiceName,
+        personaStyle: selectedPersona.styleDirective,
+        emotion,
+        speed,
+        pitch,
       });
-
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data?.error || "Failed to generate voiceover.");
-      }
 
       const newItem: GeneratedAudioItem = {
         id:

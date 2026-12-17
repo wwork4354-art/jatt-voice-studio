@@ -7,6 +7,7 @@ import {
   type VoicePersona,
 } from "../data/studioConfig";
 import { base64ToBytes } from "../utils/audioExport";
+import { synthesizeSpeech } from "../utils/ttsClient";
 
 interface PersonaSelectorProps {
   selectedPersonaId: string;
@@ -88,24 +89,15 @@ export const PersonaSelector: React.FC<PersonaSelectorProps> = ({
     setLoadingPreviewId(persona.id);
 
     try {
-      const response = await fetch("/api/tts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          text: persona.previewLine[activeLanguage],
-          language: activeLanguage,
-          voiceName: persona.voiceName,
-          personaStyle: persona.styleDirective,
-          emotion: "natural",
-          speed: 1.0,
-          pitch: 0,
-        }),
+      const data = await synthesizeSpeech({
+        text: persona.previewLine[activeLanguage],
+        language: activeLanguage,
+        voiceName: persona.voiceName,
+        personaStyle: persona.styleDirective,
+        emotion: "natural",
+        speed: 1.0,
+        pitch: 0,
       });
-
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data?.error || "Unable to load voice preview.");
-      }
 
       if (requestIdRef.current !== currentReqId) {
         return;
