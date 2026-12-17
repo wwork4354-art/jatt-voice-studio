@@ -121,7 +121,7 @@ export async function synthesizeSpeech(
 
   const combinedStyle = [
     langPrompt,
-    params.personaStyle.slice(0, 300),
+    params.personaStyle.slice(0, 500),
     `Emotion & tone: ${emotionPrompt}`,
     speedPrompt,
     pitchPrompt,

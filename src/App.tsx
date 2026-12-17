@@ -21,6 +21,7 @@ import {
 } from "./data/studioConfig";
 import { WaveformPlayer } from "./components/WaveformPlayer";
 import { PersonaSelector } from "./components/PersonaSelector";
+import { VoiceSelectorDropdown } from "./components/VoiceSelectorDropdown";
 import { HistoryPanel } from "./components/HistoryPanel";
 import {
   clearAllHistoryItems,
@@ -30,6 +31,7 @@ import {
   type GeneratedAudioItem,
 } from "./utils/historyDb";
 import { synthesizeSpeech } from "./utils/ttsClient";
+import { useVoicePreview } from "./hooks/useVoicePreview";
 
 function containsUrduScript(text: string): boolean {
   return /[\u0600-\u06FF\u0750-\u077F]/.test(text);
@@ -64,6 +66,14 @@ export default function App() {
   const [activeTrack, setActiveTrack] = useState<GeneratedAudioItem | null>(null);
   const [autoPlaySignal, setAutoPlaySignal] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
+
+  const {
+    loadingPreviewId,
+    playingPreviewId,
+    previewError,
+    togglePreview,
+    stopPreview,
+  } = useVoicePreview();
 
   useEffect(() => {
     loadHistoryItems().then((items) => {
@@ -140,6 +150,7 @@ export default function App() {
       return;
     }
 
+    stopPreview();
     setIsGenerating(true);
     setErrorMsg(null);
 
@@ -460,7 +471,11 @@ export default function App() {
             <PersonaSelector
               selectedPersonaId={selectedPersonaId}
               activeLanguage={language}
+              loadingPreviewId={loadingPreviewId}
+              playingPreviewId={playingPreviewId}
+              previewError={previewError}
               onSelect={handleSelectPersona}
+              onPreview={(persona) => togglePreview(persona, language)}
             />
           </div>
 
@@ -500,8 +515,19 @@ export default function App() {
                 <span>{currentEmotion.label}</span>
               </div>
 
+              {/* Voice Selector Dropdown right above Emotion & Style */}
+              <VoiceSelectorDropdown
+                selectedPersona={selectedPersona}
+                activeLanguage={language}
+                loadingPreviewId={loadingPreviewId}
+                playingPreviewId={playingPreviewId}
+                previewError={previewError}
+                onSelect={handleSelectPersona}
+                onPreview={(persona) => togglePreview(persona, language)}
+              />
+
               {/* Emotion Selector */}
-              <div className="mt-4">
+              <div className="mt-5 border-t border-[#1E2330] pt-4">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-slate-300">
                     Emotion & Style
